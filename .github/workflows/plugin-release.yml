@@ -6,10 +6,10 @@
 #
 #   jobs:
 #     ci:
-#       uses: flowon-official/plugin-tools/.github/workflows/plugin-ci.yml@v1
+#       uses: flowon-official/ai-plugin-tools/.github/workflows/plugin-ci.yml@v1
 #     release:
 #       needs: ci
-#       uses: flowon-official/plugin-tools/.github/workflows/plugin-release.yml@v1
+#       uses: flowon-official/ai-plugin-tools/.github/workflows/plugin-release.yml@v1
 #       permissions:
 #         contents: write
 #       secrets: inherit
@@ -26,7 +26,7 @@ on:
   workflow_call:
     inputs:
       tools-ref:
-        description: The plugin-tools tag or branch to release with.
+        description: The ai-plugin-tools tag or branch to release with.
         type: string
         default: v1
       catalog:
@@ -52,8 +52,8 @@ jobs:
         with:
           node-version: 22
 
-      - name: Get plugin-tools
-        run: git -c advice.detachedHead=false clone --quiet --depth 1 --branch "${{ inputs.tools-ref }}" https://github.com/flowon-official/plugin-tools.git "$RUNNER_TEMP/plugin-tools"
+      - name: Get ai-plugin-tools
+        run: git -c advice.detachedHead=false clone --quiet --depth 1 --branch "${{ inputs.tools-ref }}" https://github.com/flowon-official/ai-plugin-tools.git "$RUNNER_TEMP/ai-plugin-tools"
 
       - name: Read the version
         id: plugin
@@ -81,7 +81,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          node "$RUNNER_TEMP/plugin-tools/bin/release-notes.mjs" . > "$RUNNER_TEMP/notes.md"
+          node "$RUNNER_TEMP/ai-plugin-tools/bin/release-notes.mjs" . > "$RUNNER_TEMP/notes.md"
           gh release create "${{ steps.plugin.outputs.tag }}" --target "$GITHUB_SHA" \
             --title "${{ steps.plugin.outputs.name }} ${{ steps.plugin.outputs.version }}" --notes-file "$RUNNER_TEMP/notes.md"
           git fetch --quiet --tags
@@ -109,7 +109,7 @@ jobs:
           set -euo pipefail
           sha=$(git rev-list -n 1 "$TAG")
           git clone --quiet "https://x-access-token:${GH_TOKEN}@github.com/${CATALOG}.git" "$RUNNER_TEMP/catalog"
-          node "$RUNNER_TEMP/plugin-tools/bin/update-catalog.mjs" --catalog "$RUNNER_TEMP/catalog" --plugin . \
+          node "$RUNNER_TEMP/ai-plugin-tools/bin/update-catalog.mjs" --catalog "$RUNNER_TEMP/catalog" --plugin . \
             --url "https://github.com/${GITHUB_REPOSITORY}.git" --ref "$TAG" --sha "$sha"
           cd "$RUNNER_TEMP/catalog"
           if git diff --quiet; then
@@ -124,11 +124,11 @@ jobs:
           git commit -q -am "Release ${NAME} ${VERSION}"
           git push -q --force origin "$branch"
           {
-            node "$RUNNER_TEMP/plugin-tools/bin/release-notes.mjs" "$GITHUB_WORKSPACE"
+            node "$RUNNER_TEMP/ai-plugin-tools/bin/release-notes.mjs" "$GITHUB_WORKSPACE"
             echo
             echo "---"
             echo "Points \`${NAME}\` at [${TAG}](https://github.com/${GITHUB_REPOSITORY}/releases/tag/${TAG}) (\`${sha}\`)."
             echo "Merging releases it to everyone using the marketplace in Claude Code, Codex and GitHub Copilot; reverting this pull request rolls it back."
           } > "$RUNNER_TEMP/body.md"
-          node "$RUNNER_TEMP/plugin-tools/bin/open-pr.mjs" --repo "$CATALOG" --head "$branch" \
+          node "$RUNNER_TEMP/ai-plugin-tools/bin/open-pr.mjs" --repo "$CATALOG" --head "$branch" \
             --title "Release ${NAME} ${VERSION}" --body "$(cat "$RUNNER_TEMP/body.md")"

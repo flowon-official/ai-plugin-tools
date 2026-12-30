@@ -353,7 +353,7 @@ for (const folder of [join(pluginDir, 'ports', 'codex', 'agents'), join(pluginDi
 }
 
 if (stale.length) {
-  console.error(`${plugin}: the Codex and Copilot packages are out of date; run plugin-tools' build-ports:\n  ${stale.join('\n  ')}`);
+  console.error(`${plugin}: the Codex and Copilot packages are out of date; run ai-plugin-tools' build-ports:\n  ${stale.join('\n  ')}`);
   process.exit(1);
 }
 

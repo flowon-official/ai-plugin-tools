@@ -1,4 +1,4 @@
-// plugin-tools' own tests: node --test test/
+// ai-plugin-tools' own tests: node --test test/
 import assert from 'node:assert/strict';
 import { createVerify, generateKeyPairSync } from 'node:crypto';
 import { describe, test } from 'node:test';

@@ -4,14 +4,14 @@
 #
 #   jobs:
 #     verify:
-#       uses: flowon-official/plugin-tools/.github/workflows/catalog-verify.yml@v1
+#       uses: flowon-official/ai-plugin-tools/.github/workflows/catalog-verify.yml@v1
 name: catalog-verify
 
 on:
   workflow_call:
     inputs:
       tools-ref:
-        description: The plugin-tools tag or branch to verify with.
+        description: The ai-plugin-tools tag or branch to verify with.
         type: string
         default: v1
 
@@ -28,10 +28,10 @@ jobs:
         with:
           node-version: 22
 
-      - name: Get plugin-tools and Claude Code's validator
+      - name: Get ai-plugin-tools and Claude Code's validator
         run: |
-          git -c advice.detachedHead=false clone --quiet --depth 1 --branch "${{ inputs.tools-ref }}" https://github.com/flowon-official/plugin-tools.git "$RUNNER_TEMP/plugin-tools"
+          git -c advice.detachedHead=false clone --quiet --depth 1 --branch "${{ inputs.tools-ref }}" https://github.com/flowon-official/ai-plugin-tools.git "$RUNNER_TEMP/ai-plugin-tools"
           npm install --global --silent @anthropic-ai/claude-code
 
       - name: Verify every entry
-        run: node "$RUNNER_TEMP/plugin-tools/bin/verify-catalog.mjs" . --validate
+        run: node "$RUNNER_TEMP/ai-plugin-tools/bin/verify-catalog.mjs" . --validate

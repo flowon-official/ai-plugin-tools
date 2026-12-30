@@ -1,6 +1,6 @@
 // The checks every plugin repository runs (CI calls them through the plugin-ci workflow): the Codex and Copilot packages
 // are current with their Claude Code source, and what they point to exists.
-//   PLUGIN_DIR=<plugin folder> node --test <plugin-tools>/checks/plugin.test.mjs
+//   PLUGIN_DIR=<plugin folder> node --test <ai-plugin-tools>/checks/plugin.test.mjs
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
 import { existsSync, readFileSync, readdirSync } from 'node:fs';

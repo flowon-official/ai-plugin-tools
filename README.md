@@ -1,4 +1,4 @@
-# Flowon plugin tools
+# Flowon AI plugin tools
 
 The shared tooling of Flowon's AI plugins. Each plugin lives in a repository of its own, written once for Claude Code;
 these tools build its packages for Codex and GitHub Copilot, check it, and release it to the catalog,
@@ -50,13 +50,13 @@ The plugin sits at the repository's root: `.claude-plugin/plugin.json`, `skills/
 After changing the plugin, write its packages, and commit them with the change:
 
 ```bash
-node <plugin-tools>/bin/build-ports.mjs .
+node <ai-plugin-tools>/bin/build-ports.mjs .
 ```
 
 ## Releasing
 
 1. A pull request bumps the version and adds its changelog entry:
-   `node <plugin-tools>/bin/bump-version.mjs . minor --note "What changed."` (or edit both yourself). CI checks it.
+   `node <ai-plugin-tools>/bin/bump-version.mjs . minor --note "What changed."` (or edit both yourself). CI checks it.
 2. Merging it to `main` tags the commit `v<version>`, publishes a GitHub release with the changelog entry, and opens a
    pull request in the catalog that points the plugin's entry at that tag and commit.
 3. A release owner merges the catalog pull request: that ships the release to everyone who installed the plugin from
