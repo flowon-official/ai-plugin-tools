@@ -2,7 +2,7 @@
 // Prints a short-lived GitHub token of the org's release GitHub App, limited to the given repositories. For pipelines
 // outside GitHub Actions (flowon-xrm's Azure DevOps release); GitHub Actions use actions/create-github-app-token.
 //
-//   GITHUB_APP_ID=<id> GITHUB_APP_PRIVATE_KEY=<PEM> node app-token.mjs --owner flowon-official --repo flowon-dynamics-plugin
+//   GITHUB_APP_ID=<id> GITHUB_APP_PRIVATE_KEY=<PEM> node app-token.mjs --owner flowon-official --repo logic-fabric-dataverse-cli-plugin
 //
 // The token is printed and nothing else: hand it to the pipeline as a secret (in Azure DevOps,
 // ##vso[task.setvariable variable=GH_TOKEN;issecret=true]<token>), never to a log.

@@ -89,7 +89,7 @@ The catalog holds nothing else: every commit to it makes Codex fetch it again an
 - Branch protection on each plugin repository's `main` that requires the CI check.
 - For the CLI plugin: flowon-xrm's build (`build/build-all.yml`) runs `build/Propose-CliPluginSkill.ps1` after it
   publishes the CLI, with the App's key as the Azure DevOps secure file `flowon-plugin-release.pem`. When the CLI skill
-  changed, it opens a pull request in flowon-dynamics-plugin with a patch version, using `bin/app-token.mjs`,
+  changed, it opens a pull request in logic-fabric-dataverse-cli-plugin with a patch version, using `bin/app-token.mjs`,
   `bin/bump-version.mjs` and `bin/open-pr.mjs`.
 
 ## Versions of these tools
