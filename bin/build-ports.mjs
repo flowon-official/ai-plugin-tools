@@ -15,7 +15,9 @@
 //   short          Codex's short description, at most 30 characters (default: the plugin's name)
 //   category       Codex's category (default: Developer Tools)
 //   codexAgentPrefix  the prefix of the agents' Codex names (default: the plugin's name), see codexAgent
-//   servers        { "<MCP server in .mcp.json>": { "title": "Logic Foundry" } }: how an agent's tool list names it
+//   servers        { "<MCP server in .mcp.json>": { "title": "Logic Foundry" } }: how an agent's tool list names it. A server
+//                  that another plugin brings, which this one depends on, is listed here with that plugin's name:
+//                  { "<MCP server>": { "title": "...", "plugin": "<the plugin that has it in its .mcp.json>" } }
 //   rewrites       [{ "pattern", "flags", "replacement" }]: plugin-specific text changes for the other clients;
 //                  {plugin} in a replacement is the plugin's name
 //
@@ -98,11 +100,12 @@ const plugin = manifest.name;
 const configFile = join(pluginDir, 'ports', 'config.json');
 const config = existsSync(configFile) ? readJson(configFile) : {};
 const mcpFile = join(pluginDir, '.mcp.json');
-const servers = existsSync(mcpFile) ? Object.keys(readJson(mcpFile).mcpServers ?? {}) : [];
+const ownServers = existsSync(mcpFile) ? Object.keys(readJson(mcpFile).mcpServers ?? {}) : [];
+const servers = [...new Set([...ownServers, ...Object.keys(config.servers ?? {}).filter(server => config.servers[server].plugin)])];
 
-// Claude Code names a plugin's MCP tools mcp__plugin_<plugin>_<server>__<tool>; the other clients configure the server
+// Claude Code names a plugin's MCP tools mcp__plugin_<plugin>_<server>__<tool>, <plugin> being the one that brings the server; the other clients configure the server
 // themselves under the same name, and Copilot's agents name its tools <server>/<tool>.
-const claudeTools = server => new RegExp(escape(`mcp__plugin_${plugin}_${server}__`), 'g');
+const claudeTools = server => new RegExp(escape(`mcp__plugin_${config.servers?.[server]?.plugin ?? plugin}_${server}__`), 'g');
 
 // An agent's name in Codex, which takes only lowercase letters, digits and underscores, with a prefix so it doesn't
 // replace one of Codex's own agents (explorer): reviewer → logic_fabric_reviewer.
@@ -309,7 +312,7 @@ write(join(pluginDir, '.codex-plugin', 'plugin.json'), json({
   ...(hooks ? { hooks: './ports/codex/hooks.json' } : {}),
   // Codex reads the plugin's .mcp.json, whose settings are Claude Code's (such as ${user_config.<name>} in an address),
   // and fails on them in every session; a setup skill configures the servers in Codex instead.
-  ...(servers.length ? { mcpServers: {} } : {}),
+  ...(ownServers.length ? { mcpServers: {} } : {}),
   ...(setup ? { extensions: { 'com.openai': { onboardingSkill: './ports/skills/setup/SKILL.md' } } } : {}),
   interface: {
     displayName: manifest.displayName ?? manifest.name,

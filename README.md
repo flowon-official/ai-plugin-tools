@@ -39,7 +39,9 @@ The plugin sits at the repository's root: `.claude-plugin/plugin.json`, `skills/
 
   `short` is Codex's short description (30 characters at most). Codex takes only lowercase letters, digits and
   underscores in an agent's name, so agents become `<codexAgentPrefix>_<agent>`, which also keeps them from replacing
-  one of Codex's own (`explorer`). `servers` names each MCP server in `.mcp.json` in an agent's instructions for Codex.
+  one of Codex's own (`explorer`). `servers` names each MCP server in `.mcp.json` in an agent's instructions for Codex. A
+  server that another plugin brings, which this one depends on, is listed there with that plugin's name:
+  `"servers": { "foundry": { "title": "Logic Foundry", "plugin": "foundry-connection" } }`.
 - In `commands/`, `disable-model-invocation: false` in a command's front matter for a command the agent may run too
   (Claude Code lets it by default), for example when the user picks it as the next step. Codex and Copilot get the
   others as skills only the user runs.
