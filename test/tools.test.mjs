@@ -128,6 +128,23 @@ test('build-ports: a command is the user\'s to run unless its front matter lets 
   assert.match(read('plan', 'agents', 'openai.yaml'), /allow_implicit_invocation: true/);
 });
 
+test('build-ports: a server that another plugin brings is named by that plugin, and is not this plugin\'s own', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'ports-'));
+  mkdirSync(join(dir, '.claude-plugin'));
+  mkdirSync(join(dir, 'agents'));
+  mkdirSync(join(dir, 'ports'));
+  writeFileSync(join(dir, '.claude-plugin', 'plugin.json'), JSON.stringify(manifest));
+  writeFileSync(join(dir, 'ports', 'config.json'), JSON.stringify({ servers: { foundry: { title: 'Logic Foundry', plugin: 'foundry-connection' } } }));
+  writeFileSync(join(dir, 'agents', 'reader.md'), '---\nname: reader\ndescription: Reads.\ntools: mcp__plugin_foundry-connection_foundry__get\n---\n\nCall `mcp__plugin_foundry-connection_foundry__get`.\n');
+  execFileSync(process.execPath, [fileURLToPath(new URL('../bin/build-ports.mjs', import.meta.url)), dir]);
+  const read = (...p) => readFileSync(join(dir, ...p), 'utf8');
+
+  assert.match(read('ports', 'copilot', 'agents', 'reader.agent.md'), /tools: \["foundry\/get"\]/);
+  assert.match(read('ports', 'codex', 'agents', 'logic_fabric_dataverse_reader.toml'), /Use only these Logic Foundry tools: get/);
+  assert.doesNotMatch(read('ports', 'copilot', 'agents', 'reader.agent.md'), /mcp__plugin_/);
+  assert.equal('mcpServers' in JSON.parse(read('.codex-plugin', 'plugin.json')), false);
+});
+
 test('build-ports: Copilot\'s hooks match the server\'s tools whatever the case of the name the user gave the server', () => {
   const dir = mkdtempSync(join(tmpdir(), 'ports-'));
   mkdirSync(join(dir, '.claude-plugin'));
